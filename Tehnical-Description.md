@@ -51,3 +51,36 @@ _**CompanyService**_ is the main class of this program. It contains instances of
 It contains the forms that make up the GUI part of the application. Practically everything related to the graphical interface can be found in this package (both the form created with the IDEA tool and the classes that contain the source code). By form, we refer to the windows that appear.
 
 There are 4 forms:
+
+### **6.1. MainForm**
+
+Which is the main window that opens when the program runs. All inputs in this form that request data entry contain a place-holder that is deactivated when the box is clicked. If no placeholder value is entered, the placeholder will be replaced. This type of placeholder works by creating focus listeners. So when you reach with the mouse and click, the component receives the focus and thus the place-holder is deactivated. When the focus is lost, it is activated only if nothing has been entered.
+Depending on the actions performed in the program, the main window has 3 modes.
+
+
+#### **6.1.1. Visitor mode**
+##### **6.1.1.1. Login as Client / Login as Organizer**
+
+These buttons use a simple mechanism. The person who wants to log in enters the credentials and presses one of the two login buttons depending on the account they want to log in to. These are connected, via the _CompanyService_ instance, to the _login _and _exist _functions of the _ClientService/OrganizerService_ service classes. As previously specified, these classes will link to the repository classes that will perform the necessary transactions to verify that logging can be done. If it can be done then _CompanyService _will update its client or organizer instance and switch to login mode. The login method involves hiding and displaying certain fields for the client or organizer. This is done by setting the visibility to _false/true_ when the login is successful. If the login is not successful, an information message will be displayed near the credential entry area so that the process can be resumed or a new account created.
+
+##### **6.1.1.2. New client account / New organizer account**
+
+You can create a new account for the _organizer/client_ by pressing one of these two buttons. When you click, a new form will open, namely the _**UpdateAccountForm**_ form. Its detail will be realized in a later subpoint but it is worth mentioning that when it opens the access to the main window _MainForm _will be restricted. Thus, until the current account creation window is closed, it will be the only one in which actions can be performed. This is done by setting the set to enable attribute to false for the window from which the call was made, making it temporarily inaccessible.
+
+#####  **6.1.1.3. Search Event Box**
+
+It works independently of the rest of the filters and does not react when the _Show Events_ button is pressed. It is operated as data is entered into it, there is a _key listene_r that searches as characters are typed in the search box. The search for each value is done in the database, so what is displayed at a certain time in the main event display panel does not matter. Thus, the mode of operation is as follows:
+- Extract the value from the search box
+- All events are extracted from the database
+- It is checked for each event if the searched value is found in the event data. This is done by transforming the event data into a string, in which the previous search will be performed. If the value is found the event is selected for the final display step, otherwise it is ignored
+- All selected events are displayed
+
+##### **6.1.1.4. Show Events**
+
+As I have in step **6.1.1.3** the filter area works independently of the search area. However, here too the filtering will be done based on all the events in the database. The way it works is the following:
+- check which types of events are checked and are extracted from the database (if there are none checked, all are considered)
+- if there are data in the organizer field and the city field, check which of the previously taken events do not contain these values ​​and delete them (if both are entered, they must contain both)
+- check that they exceed the price selected at the _price _if it is > 0 (for values ​​<= 0 the value in the _price _box is not taken into account).
+- check if the sort boxes are checked. If none is checked the result is displayed, if both are checked the price is sorted and then after the date otherwise only the selected sort is done. Sorting is done by calling the _EventComparatorByPrice _and _EventComparatorByDate _comparators in the general package.
+- the events that fulfilled the previous conditions are displayed in the order obtained after the sortings (if necessary).
+
