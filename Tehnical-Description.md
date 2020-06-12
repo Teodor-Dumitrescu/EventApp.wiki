@@ -120,3 +120,75 @@ Also, as an observation, when no event is selected, no value will be displayed i
 
 ### **6.1.2. Client mode**
 Switching to client mode is done only from visitor mode, entering valid data for login. When logging in immediately, ie when clicking on the Login as Client button, after successfully passing the credential verification step, the Login as Client / Login as Organizer / New client account / New organizer account buttons will be hidden. the visibility of the components is false and the Buy Ticket / View Tickets / Update Account / Logout buttons will be displayed, setting the visibility of the components to true. It is also very important that the client session from CompanyService will be set, the client is the one identified in the database by the credentials entered.
+
+#### **6.1.2.1. Buy Ticket**
+
+When this button is pressed, the following happens:
+- it will be checked if there is only one selected event in the event display area. This is done by taking all the indices of the selected events in a vector, a feature that exists as an attribute of the JList component. Thus if the length of the vector will be different from 1 an error message will be displayed.
+- if only one event will be selected, it will move to the stage of checking the available seats on the selected event. Thus if this is SOLD OUT also an error message will be displayed.
+- if more seats are available, the ticket object will be created
+- the ticket type object created previously will be linked to the selected event and to the session client
+- the object will be added to the database and the message Sold Ticket + ticketIdentifier will be logged in using AuditService
+- a confirmation message will be displayed informing the customer that the ticket has been purchased
+
+#### **6.1.2.2. View Tickets**
+W
+hen clicking, a new form will open, namely the TicketsForm form. Its detail will be realized at a later subpoint but it is worth mentioning that when this form opens the behavior will be exactly the one from 6.1.1.2. regarding the access of the main window.
+
+#### **6.1.2.3. Update Account**
+
+Update Account offers the same functionality as the New client account button described in subsection 6.1.1.2. This will open the same UpdateAccountForm form, the access behavior to the main window being the same. The major difference is that when opening this form its fields will be filled in using the session client data. Thus while at 6.1.1.2. the form has empty fields here will already be filled in. Also, the username field cannot be changed, because it was wanted for each client to have a unique username for an easier identification in the database. The way to fill in the fields is to extract the data from the session client and set the values ​​for the existing components in this form.
+
+#### **6.1.2.4. Logout**
+
+Logout has a simplistic functionality and involves resetting the session client to null (so no one is logged in) and returning to visitor mode, so performing the reverse steps from logging into client mode to show / hide certain fields.
+
+#### **6.1.2.5. Event display area**
+
+As in 6.1.1.6.
+
+#### **6.1.2.6. Detailed event display panel**
+
+As in 6.1.1.7.
+
+### **6.1.3. Organizer Mode**
+
+Switching to the organizer mode is done only from the visitor mode, entering valid data for login. At the time of login, ie when clicking on the Login as Organizer button, after successfully passing the credentials step will hide the Login as Client / Login as Organizer / New client account / New organizer account / Remain filters, sort checkboxes, organizer, city, and price filters setting component visibility to false and View Sold Tickets / Update Account buttons will be displayed / Logout / Update Event / Add Event / Remove Events setting component visibility to true. It is also very important that the organizer session from CompanyService will be set, the organizer is the one identified in the database by the credentials entered.
+
+#### **6.1.3.1. View Sold Tickets**
+
+The action of launching the TicketsForm form takes place as in 6.1.2.2. The differences in display and internal functionality are detailed in the sub-item 6.3 TicketsForm.
+
+#### **6.1.3.2. Update Account**
+
+As in 6.1.2.3 with the specification that now there is no session client but a session organizer.
+
+#### **6.1.3.3. Logout**
+
+As in 6.1.2.4. with the specification that now there is no session client but a session organizer.
+
+#### **6.1.3.4. Add Event**
+
+When you click, a new form will open, namely the AddEventForm form. Its detailing is done in sub point 6.4. AddEventForm and it is worth mentioning that when this form opens the behavior will be exactly the one from 6.1.1.2. regarding the access to the main window.
+
+#### **6.1.3.5. Update Event**
+
+At the moment of pressing, a check will be made in the style of the one from 6.1.2.1. so that there is only one event selected. The part with the number of available tickets will not be considered. After an event is selected, a new form will open as in 6.1.3.4. with the specification that now the fields will already be completed with the event selected in the style from point 6.1.2.3.
+
+#### **6.1.3.6. Remove Events**
+
+When the button is pressed, it is checked if there is an event selected, otherwise an error will be displayed. If at least one selected event exists then the next step will be to delete the selected events as follows:
+- The event is identified in the database by splitting after # as in point 6.1.1.6
+- Extract the event address id from the address table
+- The event is deleted
+- The event address is deleted
+- The process is resumed for the remaining selected events if any
+- The remaining events for the session organizer are displayed
+
+#### **6.1.3.7. Event display area**
+
+As in 6.1.1.6 with the important specification that now not all the events in the database are displayed but only the events of the session organizer.
+
+#### **6.1.3.8. The detailed event display panel**
+
+As in 6.1.1.7.
