@@ -306,7 +306,7 @@ Because the application uses a _MySQL_ database, the following steps are require
 - A MySQL server must be installed on the computer that will run the application
 - Create a database named _database_mds_
 - Create a _root_ user without a password who can access the newly created database.
-- Run _create_tabels.sql_ in SQL client which will create the initial tables.
+- Run _create_tables.sql_ in SQL client which will create the initial tables.
 - Run _initial_data.sql_ in SQL client which loads some test data with which the application can be tested.
 
 ### **7.1.2. Running the application locally**
