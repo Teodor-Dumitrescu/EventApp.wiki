@@ -326,7 +326,7 @@ If for some reason there were errors in creating the database with the requested
 
 The remote run variant contains a lag of up to 4 - 5 seconds, which makes testing the application unsuitable because the database is stored on an external server, which makes it difficult to retrieve data. Locally the execution is executed instantly but a previous configuration of the database is necessary in order to be able to execute the application. There are no other differences between these two types.
 
-## **7.5 Database connection problems
+## **7.5 Database connection problems**
 
 When the program starts will try 5 times to connect to the database with a delay of 5 seconds between attempts. So it will try once and then go into sleep for 5 seconds and continue for 4 more times if the connection has not been established.
 
