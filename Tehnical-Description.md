@@ -192,3 +192,134 @@ As in 6.1.1.6 with the important specification that now not all the events in th
 #### **6.1.3.8. The detailed event display panel**
 
 As in 6.1.1.7.
+
+## **6.2. UpdateAccountForm**
+
+Represents the window that opens when one of the buttons New Client Account / New Organizer Account / Update Account is pressed. When the main window opens, the MainForm will no longer be active and only actions can be performed in the UpdateAccountForm window. It has three modes.
+
+### **6.2.1. Visitor mode**
+
+This is represented by a window with blank fields that opens when you click on the New Client Account / New Organizer Account buttons. Its name is Create Client Account / Create Organizer Account and contains the Create client account / Create organizer Account button. In this way, the purpose of this window is to allow the entry of data for the creation of a new client/organizer account. The difference between the call using the New Client Account vs New Organizer Account button is that the first one will create a client account and that two extra fields will be displayed (age and gender), while the second one will allow the creation of an organizer account not displaying the age and gender fields. This display/hiding of the fields is done by setting their visibility to true/false.
+
+#### **6.2.1.1. Create Client Account**
+
+When you press this button, you will start checking all the existing fields in this window. The purpose is to check if there are blank fields if the age is in the expected range (the expected range is 14-150) and if gender is selected. For this purpose, the checkFields function is used, which checks these fields. Thus for the corresponding components for taking over the data for username, password, name, city, country, street, phone it is checked if something is entered while for the age it is checked if the age is between 14 and 150, and for gender, it is checked if it is selected, male or female. At the end of the evaluation, all the labels of the components that do not meet the conditions will be set in red to highlight that there is an error.
+
+Thus the steps executed after pressing the button are
+- Field check
+- Setting errors if necessary
+- If there were no errors, the data from the fields are taken in internal variables
+- Create an address object using data from city, country, street, and phone.
+- This address object is inserted in the database and its primary key address_id is obtained
+- A client type object is created using the data from the rest of the fields and the id of the previously inserted address which in the case of the client table represents a foreign key.
+- The client is added to the database
+- An Added Client + username log message is displayed using the audit class
+- Close the window and return control of the main window.
+
+#### **6.2.1.2. Create Organizer Account**
+
+Execute the same steps as in 6.2.1.1. with the difference that here the field of age and gender no longer exists and that instead of a client object an object of the organizer type will be created.
+
+### **6.2.2. Client mode**
+
+When a customer is logged in, if they click on Update Account, the UpdateAccountForm form will open. The initial difference from the visitor mode is that the window name will be Update Client Account and that all fields will be filled in by taking the session client data and setting the fields with those values.
+In the next step, you can enter new values ​​in each field (you can delete or add). When it is considered that everything is correct, click the Update Account button which, when checking the fields, works as the New Client Account button described in subsection 6.1.1.2. In the second stage, after the fields are valid, new objects such as address and the client will not be created as in 6.2.1.1, but the existing ones will be updated, after which they will be updated in the database using the update function from the repository of each Also the log message will be changed this being Update Client + name.
+
+### **6.2.3. Organizer Module**
+
+As in the client mode described in 6.2.2 with the specification that here everything will relate to the organizing object instead of the client object and that the elements age and gender no longer exist.
+
+
+## **6.3. TicketsForm**
+
+Represents the window that opens when one of the View Tickets / View Sold Tickets buttons is pressed. When the main MainForm window opens, it will no longer be active, and the actions can only be performed in the TicketsForm window. It has two modes being accessible only if the login has been done beforehand.
+
+### **6.3.1. Client mode**
+
+Using the session client, when opening the window, only the tickets purchased by him will be displayed in the ticket display area.
+
+#### **6.3.1.1. Cancel Ticket**
+
+When pressing this button, it will be checked if a single ticket is selected, taking the clues of all the selected tickets, a facility offered by the JList component used to display the tickets.
+If 0 or more tickets have been selected, an error message will be displayed so that the process can be resumed. If only one has been selected, the ticket identification will continue. As in sub-item 6.1.1.6 and here each ticket is a string. So split by the # character and take the numeric value after it. That value will represent the ticket id in the ticket table. After this id has been extracted it will:
+- identify the ticket in the database
+- the event to which it refers will be identified
+- the ticket counter available for the respective event will be increased by 1 if that event still exists
+- the ticket will be deleted from the database
+- the rest of the remaining tickets will be recharged
+
+#### **6.3.1.2. Show events**
+
+When this button is pressed, all tickets in the database that the session client has will be retrieved using the call of the showAllTickets () function, which will call the getClientTickets (clientId) function of the client service.
+
+
+#### **6.3.1.3. Search Ticket Box**
+
+It works in the same way as the event search box in the main window described in point 6.1.1.3 with the specification that now the reporting will be done to the Ticket object instead of the Event object.
+
+#### **6.3.1.4. Ticket display area**
+
+It works in the same way as 6.1.1.6. The difference is that here no ticket will be set with a distinct color and that there is only one # character that will ensure the obtaining of the primary key after the split. Also the reporting will be done to the Ticket type object instead of the Event object.
+
+#### **6.3.1.5. The detailed ticket display panel**
+It works in the same way as 6.1.1.7 except that there are no specific labels here. All labels will always be displayed. Also, the reporting will be done to the Ticket type object instead of the Event object.
+
+
+## **6.4. AddEventForm**
+
+Represents the window that opens when one of the Add Event / Update Event buttons is pressed. When opened, the main MainForm window will no longer be active and only actions can be performed in the AddEventForm window. This form is accessible only when an organizer is logged in, because only an organizer can add and update events.
+
+### **6.4.1. Adding a new event**
+
+Pressing the Add Event button will open the AddEventForm window with empty fields. The organizer will be able to enter the necessary data for the new event, and when he presses the Add Event button, the following will happen:
+- Check if the fields have errors as follows:
+o Check if name, city, country, street, phone + the two specific fields depending on the type of event are empty
+o Check if the value of price and tickets no is greater than 0. You can enter comma values ​​for tickets no but you will convert to an integer value.
+o Check if the date is entered by checking if a day, a month and a year are selected. At this time the verification of the correctness of the date entered is not performed so that a past date can be entered or a non-existent day in a month can be selected (for example the 30th day of February).
+o Checks if an event type is selected. If an event type is selected, the fields specific to that event will be displayed by setting the specific component visibility to true. If it is decided to change the type of event, the same principle is applied so that all specific components will be hidden by setting the visibility to false and only those for the selected event will be displayed.
+- If the fields have errors the field label will be set to red to highlight that something is wrong otherwise we will move on to the next step. As long as the errors are not correct, it will not be possible to proceed to the next step.
+- Data will be extracted from fields in internal variables
+- The address object will be created using the fields city, country, street, phone and will be inserted in the database
+- The address of the previously entered address is taken from the database
+- Depending on the type of event selected, a Music, Sport or Cultural object will be created using the values ​​of the remaining fields and the id of the previously entered address (represents the foreign key)
+- Enter the object in the database in the table corresponding to the type of event
+and the message Created type Event + nameEvent is logged using the audit class
+- The events are reloaded in the event display area so that the new event appears
+
+### **6.4.2. Modifying an event**
+
+Before opening the form it will be checked how many events are selected for the update. It is necessary that a single event be selected otherwise a corresponding error message will be displayed. After a single event has been selected for the update, the sequence of actions will be similar to that in 6.4.1. The initial difference is that here, when opened, the window will be filled with the dates of the selected event. The next steps that are executed when clicking on the Update Event button will be executed in the same order as in Add Event, the difference being that no object or event type object will be created here, but the existing ones will be updated.
+However, an important observation must be mentioned. No event type object will be created unless the event type is changed. Thus, if at the update step it is decided to change the type of event, for example from Music in Sport, the old event will be deleted from the database and a new event corresponding to the new selected type will be created.
+
+# **7. Launch the application**
+
+In the helpers folder, there are two jar elements and two sql files. The application can be launched in two ways, local and remote.
+
+## **7.1. Local running**
+
+By creating a local database and running mds_local.jar.
+
+### **7.1.1. Creating a local database**
+
+Because the application uses a MySQL database, the following steps are required:
+- a MySQL server is installed on the computer that will run the application
+- to create a database named database_mds
+- To create a root user without a password who can access the newly created database
+- Run create_tabels.sql which will create the initial tables
+- Run initial_data.sql which loads some test data with which the application can be tested
+
+### **7.1.2. Running the application locally**
+If steps 7.1.1 have been completed you can run mds_local.jar. In order to do this, it is necessary to have java installed on your personal computer (including Java SDK).
+
+## **7.2. Run remote**
+
+The only difference from the local run is that the remote run is linked to an existing database, which means that you can download and run mds_remote.jar, without the need for steps from 7.1.1. It is also necessary to install the java as in 
+7.1.2.
+
+## **7.3. Changing credentials**
+
+If for some reason there were errors in creating the database with the requested name or the creation of the requested user, the source code can be downloaded and the credentials in the DatabaseConnection can be modified in order to be able to connect locally. It is also necessary to use a build tool to be able to compile the source code and run the application.
+
+## **7.4. Different local vs remote**
+
+The remote run variant contains a lag of up to 4 - 5 seconds, which makes testing the application unsuitable because the database is stored on an external server, which makes it difficult to retrieve data. Locally the execution is executed instantly but a previous configuration of the database is necessary in order to be able to execute the application.
