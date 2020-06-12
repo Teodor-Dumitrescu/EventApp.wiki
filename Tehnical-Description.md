@@ -325,3 +325,15 @@ If for some reason there were errors in creating the database with the requested
 ## **7.4. Differences between local vs remote**
 
 The remote run variant contains a lag of up to 4 - 5 seconds, which makes testing the application unsuitable because the database is stored on an external server, which makes it difficult to retrieve data. Locally the execution is executed instantly but a previous configuration of the database is necessary in order to be able to execute the application. There are no other differences between these two types.
+
+## **7.5 Database connection problems
+
+When the program starts will try 5 times to connect to the database with a delay of 5 seconds between attempts. So it will try once and then go into sleep for 5 seconds and continue for 4 more times if the connection has not been established.
+
+If the connection has been established the program will load its data and opens it.
+
+Also during the run to each operation that involves working with the database, it will be checked if the connection is open (if the database is accessible) by sending a test query to it. If an error results it means that the database is not accessible and will try 5 times to reconnect in the same way as previously described.
+
+If the program cannot be reconnected, it will be forced to stop.
+
+Each time the reconnection is requested (if necessary) the connection counter _connexionAttempts_ will be reset to 0. Thus each time the connection fails it will try a _maximConnexionAttempts_ (which is set to 5 in _DatabaseConnection_) attempts to reconnect. For this reason, in some situations, the program may seem to freeze.
